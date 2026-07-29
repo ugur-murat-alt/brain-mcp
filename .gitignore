@@ -1,0 +1,16 @@
+/target/
+/scripts/__pycache__/
+*.pyc
+*.pyo
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.bak
+.env
+.env.*
+/releases/*/brain-mcp
+/releases/*/brain-web
+/releases/*/brain-native-import
+/releases/*/RELEASE-METADATA.txt
+/releases/*/release-runbook.md
+/releases/*/acceptance/
