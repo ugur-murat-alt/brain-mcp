@@ -2,19 +2,22 @@
 
 ## Roles
 
-- `default` Hermes profile is the orchestrator and acceptance owner. It decomposes work, assigns workers, reviews evidence, and makes merge/release recommendations.
+- `default` is the user-facing personal assistant. It receives the user's intent, creates a concise engineering brief, delegates to `orchestrator`, monitors the board, checks blockers, and reports decisions/results to the user. It does not directly implement substantial product changes.
+- `orchestrator` is the dedicated engineering control plane. It decomposes briefs, routes durable Kanban work to specialists, manages review handoffs and blockers, and synthesizes evidence without implementing product code.
 - `coder` is a dedicated implementation agent operating in an isolated Kanban workspace. It never approves its own work.
 - `reviewer` performs independent read-only review in a separate context and reproduces tests. It does not silently patch findings.
 - `release` runs deterministic release and rollback gates. It does not implement features or authorize publication.
 
 ## Workflow
 
-1. Every code change begins as a Brain-MCP Kanban task with explicit acceptance criteria.
-2. Use one branch/worktree per task. Parallel workers must never share a writable directory.
-3. The coder follows RED → GREEN → REFACTOR, runs targeted tests, records changed files and evidence, then blocks the task with `review-required:`.
-4. The reviewer checks the complete diff and reruns relevant tests. Blocking findings return to the coder through durable Kanban comments.
-5. Release verification is a separate task after review. Passing unit tests alone is never a release decision.
-6. Only the orchestrator may propose merge/release to the user. Push, merge, GitHub release, production mutation, and public exposure require explicit authorization.
+1. The personal assistant turns the user's request into a brief and delegates it to the named `orchestrator` profile.
+2. Every code change begins as a Brain-MCP Kanban task with explicit acceptance criteria created or routed by the orchestrator.
+3. Use one branch/worktree per task. Parallel workers must never share a writable directory.
+4. The coder follows RED → GREEN → REFACTOR, runs targeted tests, records changed files and evidence, then blocks the task with `review-required:`.
+5. The orchestrator inspects the evidence and routes the blocked task to the reviewer; blocking findings return to the coder through durable Kanban comments.
+6. Release verification is a separate task after review. Passing unit tests alone is never a release decision.
+7. The orchestrator reports evidence and recommendations to the personal assistant. The personal assistant communicates with the user and monitors progress.
+8. Push, merge, GitHub release, production mutation, and public exposure require explicit user authorization.
 
 ## Required local gates
 
